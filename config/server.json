@@ -1,0 +1,54 @@
+{
+    "Logging": {
+        "LogLevel": {
+            "Default": "Warning",
+            "Microsoft": "Warning",
+            "Microsoft.Hosting.Lifetime": "Warning",
+            "Microsoft.EntityFramework": "Warning",
+            "LightlessSyncServer": "Warning",
+            "LightlessSyncShared": "Warning",
+            "System.IO": "Warning",
+            "LightlessSyncServer.Services.SystemInfoService": "Warning"
+        },
+        "File": {
+            "BasePath": "logs",
+            "FileAccessMode": "KeepOpenAndAutoFlush",
+            "FileEncodingName": "utf-8",
+            "DateFormat": "yyyMMdd",
+            "MaxFileSize": 104857600,
+            "Files": [
+                {
+                    "Path": "<date:yyyy>/<date:MM>/<date:dd>/lightless-<date:HH>-<counter:0000>.log"
+                }
+            ]
+        }
+    },
+    "LightlessSync": {
+        "DbContextPoolSize": 512,
+        "ShardName": "Main",
+        "MetricsPort": 6100,
+        "FailedAuthForTempBan": 5,
+        "TempBanDurationInMinutes": 5,
+        "WhitelistedIps": [
+            ""
+        ],
+        "MaxExistingGroupsByUser": 12,
+        "MaxJoinedGroupsByUser": 30,
+        "MaxGroupUserCount": 300,
+        "MaxCharaDataByUser": 10,
+        "MaxCharaDataByUserVanity": 50,
+        "PurgeUnusedAccounts": false,
+        "PurgeUnusedAccountsPeriodInDays": 14,
+        "XIVAPIKey": ""
+    },
+    "AllowedHosts": "*",
+    "Kestrel": {
+        "Endpoints": {
+            "Http": {
+                "Url": "http://+:6000"
+            }
+        }
+    },
+    "IpRateLimiting": {},
+    "IPRateLimitPolicies": {}
+}

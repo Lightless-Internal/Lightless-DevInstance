@@ -1,0 +1,202 @@
+name: lightless_${STACK_NAME}
+
+volumes:
+  postgres_socket:
+  postgres_db:
+  mod_storage:
+
+networks:
+  lightless:
+    name: t_lightless_${STACK_NAME}
+    driver: bridge
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+x-default-env: &default-env
+  DOTNET_USE_POLLING_FILE_WATCHER: 1
+  ConnectionStrings__DefaultConnection: "Host=/var/run/postgresql;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};Keepalive=15;Minimum Pool Size=10;Maximum Pool Size=50;No Reset On Close=true;Max Auto Prepare=50;Enlist=false"
+  LightlessSync__RedisConnectionString: "redis:6379,password=${REDIS_PASSWORD}"
+  LightlessSync__Jwt: ${JWT}
+
+services:
+  postgres:
+    image: postgres:18
+    pull_policy: missing
+    restart: always
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - lightless
+    volumes:
+      - postgres_db:/var/lib/postgresql
+      - postgres_socket:/var/run/postgresql:rw
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lightless"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    command: ["postgres", "-c", "log_statement=none"]
+    labels:
+      - alloy=enabled
+
+  redis:
+    image: redis:8
+    pull_policy: missing
+    restart: always
+    logging: *default-logging
+    networks:
+      - lightless
+    tmpfs:
+      - /data
+    command: [sh, -c, "rm -f /data/dump.rdb && redis-server --save \"\" --appendonly no --requirepass ${REDIS_PASSWORD}"]
+    labels:
+      - alloy=enabled
+
+  server:
+    image: ${STACK_NAME}-lightless-server:latest
+    build:
+      context: ~
+      dockerfile: Lightless-DevInstance/build/Dockerfile-Server
+      no_cache: true
+    pull_policy: build
+    restart: always
+    logging: *default-logging
+    networks:
+      - lightless
+    environment:
+      <<: *default-env
+      LightlessSync__CdnFullUrl: "https://${DOMAIN}"
+    volumes:
+      - ./config/server.json:/opt/LightlessSyncServer/appsettings.json:ro
+      - postgres_socket:/var/run/postgresql/:rw
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:6000/health || exit 1"]
+      retries: 10
+      start_period: 10s
+      timeout: 1s
+    labels:
+      - alloy=enabled
+      - "traefik.enable=true"
+
+      # Default Router
+      - "traefik.http.routers.lightless-server-${STACK_NAME}.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.lightless-server-${STACK_NAME}.entrypoints=https"
+      - "traefik.http.routers.lightless-server-${STACK_NAME}.tls=true"
+      - "traefik.http.routers.lightless-server-${STACK_NAME}.tls.certresolver=lets-encrypt"
+      - "traefik.http.routers.lightless-server-${STACK_NAME}.service=lightless-server-${STACK_NAME}"
+      # Service
+      - "traefik.http.services.lightless-server-${STACK_NAME}.loadbalancer.server.port=6000"
+
+  auth:
+    image: ${STACK_NAME}-lightless-auth:latest
+    build:
+      context: ~
+      dockerfile: Lightless-DevInstance/build/Dockerfile-Auth
+      no_cache: true
+    pull_policy: build
+    restart: always
+    logging: *default-logging
+    networks:
+      - lightless
+    environment:
+      <<: *default-env
+      LightlessSync__PublicOAuthBaseUri: "https://${DOMAIN}/oauth/"
+      LightlessSync__DiscordOAuthClientId: ${DISCORD_OAUTH_CLIENT_ID}
+      LightlessSync__DiscordOAuthClientSecret: ${DISCORD_OAUTH_CLIENT_SECRET}
+    volumes:
+      - ./config/auth.json:/opt/LightlessSyncAuthService/appsettings.json:ro
+      - postgres_socket:/var/run/postgresql/:rw
+    depends_on:
+      server:
+        condition: service_healthy
+    labels:
+      - alloy=enabled
+      - "traefik.enable=true"      
+
+      # Auth Router
+      - "traefik.http.routers.lightless-auth-${STACK_NAME}.rule=Host(`${DOMAIN}`) && (PathPrefix(`/oauth`) || PathPrefix(`/auth`))" 
+      - "traefik.http.routers.lightless-auth-${STACK_NAME}.entrypoints=https"
+      - "traefik.http.routers.lightless-auth-${STACK_NAME}.tls=true"
+      - "traefik.http.routers.lightless-auth-${STACK_NAME}.tls.certresolver=lets-encrypt"
+      - "traefik.http.routers.lightless-auth-${STACK_NAME}.service=lightless-auth-${STACK_NAME}"
+      # Service
+      - "traefik.http.services.lightless-auth-${STACK_NAME}.loadbalancer.server.port=8080"
+
+  services:
+    image: ${STACK_NAME}-lightless-services:latest
+    build:
+      context: ~
+      dockerfile: Lightless-DevInstance/build/Dockerfile-Services
+      no_cache: true
+    pull_policy: build
+    restart: always
+    logging: *default-logging
+    networks:
+      - lightless
+    environment:
+      <<: *default-env
+      LightlessSync__DiscordBotToken: ${DISCORD_BOT_TOKEN}
+      LightlessSync__DiscordChannelForMessages: ${DISCORD_CHANNEL_FOR_MESSAGES}
+      LightlessSync__DiscordChannelForCommands: ${DISCORD_CHANNEL_FOR_COMMANDS}
+      LightlessSync__DiscordChannelForBotLog: ${DISCORD_CHANNEL_FOR_BOT_LOG}
+      LightlessSync__DiscordChannelForChatReports: ${DISCORD_CHANNEL_FOR_CHAT_REPORTS}
+    volumes:
+      - ./config/services.json:/opt/LightlessSyncServices/appsettings.json:ro
+      - postgres_socket:/var/run/postgresql/:rw
+    depends_on:
+      server:
+        condition: service_healthy
+    labels:
+      - alloy=enabled
+
+  files:
+    image: ${STACK_NAME}-lightless-fileserver:latest
+    build:
+      context: ~
+      dockerfile: Lightless-DevInstance/build/Dockerfile-Fileserver
+      no_cache: true
+    pull_policy: build
+    restart: always
+    logging: *default-logging
+    networks:
+      - lightless
+    environment:
+      <<: *default-env
+      LightlessSync__MainServerAddress: "https://${DOMAIN}"
+      LightlessSync__CdnFullUrl: "https://${DOMAIN}"
+    volumes:
+      - mod_storage:/lightless-storage:rw
+      - ./config/files.json:/opt/LightlessSyncStaticFilesServer/appsettings.json:ro
+      - postgres_socket:/var/run/postgresql/:rw
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:6000/health || exit 1"]
+      retries: 10
+      start_period: 10s
+      timeout: 1s
+    labels:
+      - alloy=enabled
+      - "traefik.enable=true"
+
+      # Files Router
+      - "traefik.http.routers.lightless-files-${STACK_NAME}.rule=Host(`${DOMAIN}`) && (PathPrefix(`/cache`) || PathPrefix(`/request`) || PathPrefix(`/files`) || PathPrefix(`/dist`) || PathPrefix(`/main`) || PathPrefix(`/speedtest`) || PathPrefix(`/configuration`))"
+      - "traefik.http.routers.lightless-files-${STACK_NAME}.entrypoints=https"
+      - "traefik.http.routers.lightless-files-${STACK_NAME}.tls=true"
+      - "traefik.http.routers.lightless-files-${STACK_NAME}.tls.certresolver=lets-encrypt"
+      - "traefik.http.routers.lightless-files-${STACK_NAME}.service=lightless-files"
+      # Service
+      - "traefik.http.services.lightless-files.loadbalancer.server.port=6000"

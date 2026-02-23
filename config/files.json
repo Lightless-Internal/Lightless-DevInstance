@@ -1,0 +1,59 @@
+{
+    "Logging": {
+        "LogLevel": {
+            "Default": "Warning",
+            "Microsoft": "Warning",
+            "Microsoft.Hosting.Lifetime": "Warning",
+            "LightlessSyncStaticFilesServer": "Warning",
+            "LightlessSyncShared": "Warning",
+            "System.IO": "Warning"
+        },
+        "File": {
+            "BasePath": "logs",
+            "FileAccessMode": "KeepOpenAndAutoFlush",
+            "FileEncodingName": "utf-8",
+            "DateFormat": "yyyMMdd",
+            "MaxFileSize": 104857600,
+            "Files": [
+                {
+                    "Path": "<date:yyyy>/<date:MM>/<date:dd>/lightless-<date:HH>-<counter:0000>.log"
+                }
+            ]
+        }
+    },
+    "LightlessSync": {
+        "ShardName": "Files",
+        "IsDistributionNode": true,
+        "DbContextPoolSize": 512,
+        "MetricsPort": 6100,
+        "RemoteCacheSourceUri": "",
+        "MainFileServerAddress": "",
+        "CleanupCheckInMinutes": 2,
+        "UnusedFileRetentionPeriodInDays": 30,
+        "ForcedDeletionOfFilesAfterHours": -1,
+        "CacheDirectory": "/lightless-storage/hot",
+        "CacheSizeHardLimitInGiB": 2,
+        "UseColdStorage": true,
+        "ColdStorageDirectory": "/lightless-storage/cold",
+        "ColdStorageSizeHardLimitInGiB": 8,
+        "EnableDirectDownloads": true,
+        "DirectDownloadsRedirectOnCacheMiss": false,
+        "DirectDownloadRedirectBaseUrl": "",
+        "DirectDownloadTokenLifetimeSeconds": 300,
+        "DirectDownloadWarmCacheMaxConcurrent": 6,
+        "DirectDownloadCoalesceWaitSeconds": 10,
+        "AllowShardDistributionFallback": true,
+        "GetFileSizesCacheTtlSeconds": 5,
+        "GetFileSizesCacheMaxEntries": 25000
+    },
+    "AllowedHosts": "*",
+    "Kestrel": {
+        "Endpoints": {
+            "Http": {
+                "Url": "http://+:6000"
+            }
+        }
+    },
+    "IpRateLimiting": {},
+    "IPRateLimitPolicies": {}
+}

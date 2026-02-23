@@ -1,0 +1,4 @@
+*docker-compose.yaml    linguist-language=Docker-Compose
+*.sh                    linguist-language=Shell
+*.alloy                 linguist-language=Alloy-Config
+*.json                  linguist-language=JSON

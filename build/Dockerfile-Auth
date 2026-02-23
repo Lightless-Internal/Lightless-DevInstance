@@ -1,0 +1,32 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+LABEL org.opencontainers.image.source=https://git.lightless-sync.org/Lightless-Sync/LightlessServer-Docker
+
+COPY ./LightlessServer/LightlessAPI /server/LightlessAPI
+COPY ./LightlessServer/LightlessSyncServer/LightlessSyncShared /server/LightlessSyncServer/LightlessSyncShared
+COPY ./LightlessServer/LightlessSyncServer/LightlessSyncAuthService /server/LightlessSyncServer/LightlessSyncAuthService
+
+WORKDIR /server/LightlessSyncServer/LightlessSyncAuthService/
+
+RUN dotnet publish \
+        --configuration=Release \
+        --os=linux \
+        --output=/build \
+        LightlessSyncAuthService.csproj
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+
+RUN useradd \
+        --no-create-home \
+        --system \
+        -u 999\
+        lightless
+
+COPY --from=build /build /opt/LightlessSyncAuthService
+RUN chown -R lightless:lightless /opt/LightlessSyncAuthService
+RUN apt-get update; apt-get install curl -y
+
+USER lightless:lightless
+WORKDIR /opt/LightlessSyncAuthService
+
+CMD ["./LightlessSyncAuthService"]

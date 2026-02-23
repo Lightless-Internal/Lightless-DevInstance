@@ -55,6 +55,11 @@ services:
       - lightless
     tmpfs:
       - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     command: [sh, -c, "rm -f /data/dump.rdb && redis-server --save \"\" --appendonly no --requirepass ${REDIS_PASSWORD}"]
     labels:
       - alloy=enabled
@@ -62,7 +67,7 @@ services:
   server:
     image: ${STACK_NAME}-lightless-server:latest
     build:
-      context: ~
+      context: "~"
       dockerfile: Lightless-DevInstance/build/Dockerfile-Server
       no_cache: true
     pull_policy: build
@@ -102,7 +107,7 @@ services:
   auth:
     image: ${STACK_NAME}-lightless-auth:latest
     build:
-      context: ~
+      context: "~"
       dockerfile: Lightless-DevInstance/build/Dockerfile-Auth
       no_cache: true
     pull_policy: build
@@ -137,7 +142,7 @@ services:
   services:
     image: ${STACK_NAME}-lightless-services:latest
     build:
-      context: ~
+      context: "~"
       dockerfile: Lightless-DevInstance/build/Dockerfile-Services
       no_cache: true
     pull_policy: build
@@ -164,7 +169,7 @@ services:
   files:
     image: ${STACK_NAME}-lightless-fileserver:latest
     build:
-      context: ~
+      context: "~"
       dockerfile: Lightless-DevInstance/build/Dockerfile-Fileserver
       no_cache: true
     pull_policy: build

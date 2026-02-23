@@ -25,7 +25,7 @@ RUN useradd \
 COPY --from=build /build /opt/LightlessSyncStaticFilesServer
 RUN chown -R lightless:lightless /opt/LightlessSyncStaticFilesServer
 RUN apt-get update; apt-get install curl -y
-RUN mkdir -p /lightless-storage/hot && mkdir -p /lightless-storage/cold && chown -R 999:990 /lightless-storage
+RUN mkdir -p /lightless-storage/hot && mkdir -p /lightless-storage/cold && chown -R 999:999 /lightless-storage
 
 USER lightless:lightless
 WORKDIR /opt/LightlessSyncStaticFilesServer

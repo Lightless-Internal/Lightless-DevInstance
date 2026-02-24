@@ -26,10 +26,10 @@ Includes pulling the newest version of the deployment config.
 (cd ~/Lightless-DevInstance && git pull && docker compose --env-file ~/.lightless-env up -d --force-recreate)
 ```
 
-### Build & Deploy the shared instance
+### Build & Deploy the shared instance with code from YOUR home directory
 Includes cloning the newest version of the deployment config.
 ```bash
-(cd /docker && sudo rm -rf Lightless-DevSharedInstance && git clone https://git.lightless-sync.org/Lightless/Lightless-DevSharedInstance.git && cd Lightless-DevSharedInstance && docker compose --env-file /docker/.lightless-env up -d --force-recreate)
+(cd /docker && sudo rm -rf Lightless-DevSharedInstance && git clone https://git.lightless-sync.org/Lightless/Lightless-DevSharedInstance.git && cd Lightless-DevSharedInstance && sudo rm -rf /docker/LightlessServer && sudo cp ~/LightlessServer /docker/LightlessServer && docker compose --env-file /docker/.lightless-env up -d --force-recreate)
 ```
 
 ## Other stuff

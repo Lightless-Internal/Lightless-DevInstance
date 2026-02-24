@@ -25,8 +25,8 @@
         "DbContextPoolSize": 512,
         "ShardName": "Services",
         "MetricsPort": 6100,
-        "MainServerAddress": "http://lightless-server:6000",
-        "CdnFullUrl": "http://lightless-files:6000",
+        "MainServerAddress": "http://server:6000",
+        "CdnFullUrl": "http://files:6000",
         "DiscordRoleRegistered":"1413727664661073970",
         "VanityRoles": {
             "1411026311081627843":" Gooner ",

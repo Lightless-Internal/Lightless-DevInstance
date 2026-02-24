@@ -1,3 +1,5 @@
+ℹ️ [DEV INSTRUCTIONS](/DEV-INSTRUCTIONS.md)
+
 # Lightless Beta - Personal DEV Instance
 Clone this repo into your home directory to deploy your personal beta instance.
 Your home directory should look like this:

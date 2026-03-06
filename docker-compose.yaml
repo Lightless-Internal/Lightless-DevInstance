@@ -204,4 +204,4 @@ services:
       - "traefik.http.routers.lightless-files-${STACK_NAME}.tls.certresolver=lets-encrypt"
       - "traefik.http.routers.lightless-files-${STACK_NAME}.service=lightless-files"
       # Service
-      - "traefik.http.services.lightless-files.loadbalancer.server.port=6000"
+      - "traefik.http.services.lightless-files-${STACK_NAME}.loadbalancer.server.port=6000"

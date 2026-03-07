@@ -202,6 +202,6 @@ services:
       - "traefik.http.routers.lightless-files-${STACK_NAME}.entrypoints=https"
       - "traefik.http.routers.lightless-files-${STACK_NAME}.tls=true"
       - "traefik.http.routers.lightless-files-${STACK_NAME}.tls.certresolver=lets-encrypt"
-      - "traefik.http.routers.lightless-files-${STACK_NAME}.service=lightless-files"
+      - "traefik.http.routers.lightless-files-${STACK_NAME}.service=lightless-files-${STACK_NAME}"
       # Service
       - "traefik.http.services.lightless-files-${STACK_NAME}.loadbalancer.server.port=6000"

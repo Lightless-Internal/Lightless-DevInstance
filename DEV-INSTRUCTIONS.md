@@ -12,7 +12,7 @@ gitea: none
 ## Repo clones
 ### Lightless Server recursively
 ```bash
-(cd ~ && git clone https://git.lightless-sync.org/Lightless-Sync/LightlessServer.git && cd LightlessServer && git submodule update --init --remote --recursive)
+(cd ~ && git clone https://git.lightless-sync.org/Lightless-Sync/LightlessServer.git && cd LightlessServer && git submodule update --init --recursive)
 ```
 ### Lightless Beta deployment
 ```bash

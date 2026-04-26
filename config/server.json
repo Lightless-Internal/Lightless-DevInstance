@@ -39,7 +39,10 @@
         "MaxCharaDataByUserVanity": 50,
         "PurgeUnusedAccounts": false,
         "PurgeUnusedAccountsPeriodInDays": 14,
-        "XIVAPIKey": ""
+        "XIVAPIKey": "",
+        "ProfileImagesDirectory": "/lightless-storage/profile-images",
+        "ProfileImageMigrationEnabled": true
+
     },
     "AllowedHosts": "*",
     "Kestrel": {

@@ -1,0 +1,31 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+COPY ./LightlessServer/LightlessAPI /server/LightlessAPI
+COPY ./LightlessServer/LightlessSyncServer/LightlessSyncShared /server/LightlessSyncServer/LightlessSyncShared
+COPY ./LightlessServer/LightlessSyncServer/LightlessSyncWeb/LightlessSyncWebApi /server/LightlessSyncServer/LightlessSyncWeb/LightlessSyncWebApi
+
+WORKDIR /server/LightlessSyncServer/LightlessSyncWeb/LightlessSyncWebApi/
+
+RUN dotnet publish \
+        --configuration=Release \
+        --os=linux \
+        --output=/build \
+        LightlessSyncWebApi.csproj
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+
+RUN useradd \
+        --no-create-home \
+        --system \
+        -u 999\
+        lightless
+
+COPY --from=build /build /opt/LightlessSyncWebApi
+RUN chown -R lightless:lightless /opt/LightlessSyncWebApi
+RUN apt-get update; apt-get install curl -y
+
+USER lightless:lightless
+WORKDIR /opt/LightlessSyncWebApi
+
+ENV ASPNETCORE_URLS=http://+:8080
+CMD ["./LightlessSyncWebApi"]

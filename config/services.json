@@ -31,7 +31,8 @@
         "VanityRoles": {
             "1411026311081627843":" Gooner ",
             "1412155335489359902":" DEV "
-        }
+        },
+        "ProfileImagesDirectory": "/lightless-storage/profile-images"
     },
     "AllowedHosts": "*",
     "Kestrel": {},

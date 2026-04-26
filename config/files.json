@@ -36,8 +36,6 @@
         "UseColdStorage": true,
         "ColdStorageDirectory": "/lightless-storage/cold",
         "ColdStorageSizeHardLimitInGiB": 8,
-        "ProfileImagesDirectory": "/lightless-storage/profile-images",
-        "ProfileImageMigrationEnabled": true,
         "EnableDirectDownloads": true,
         "DirectDownloadsRedirectOnCacheMiss": false,
         "DirectDownloadRedirectBaseUrl": "",

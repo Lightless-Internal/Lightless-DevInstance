@@ -82,7 +82,7 @@ services:
     volumes:
       - ./config/server.json:/opt/LightlessSyncServer/appsettings.json:ro
       - postgres_socket:/var/run/postgresql/:rw
-      - profile-images:/lightless-storage/profile-images
+      - profile_images:/lightless-storage/profile-images
     depends_on:
       postgres:
         condition: service_healthy
@@ -162,7 +162,7 @@ services:
     volumes:
       - ./config/services.json:/opt/LightlessSyncServices/appsettings.json:ro
       - postgres_socket:/var/run/postgresql/:rw
-      - profile-images:/lightless-storage/profile-images
+      - profile_images:/lightless-storage/profile-images
     depends_on:
       server:
         condition: service_healthy

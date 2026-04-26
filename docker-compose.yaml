@@ -208,10 +208,14 @@ services:
       - "traefik.http.routers.lightless-files-${STACK_NAME}.service=lightless-files-${STACK_NAME}"
       # Service
       - "traefik.http.services.lightless-files-${STACK_NAME}.loadbalancer.server.port=6000"
+
+  
+####### WEB ########
+
   web-api:
     image: ${STACK_NAME}-lightless-web-api:latest
     build:
-      context: "/docker"
+      context: "~"
       dockerfile: Lightless-DevInstance/build/Dockerfile-Web-API
       no_cache: true
     pull_policy: build
@@ -271,12 +275,10 @@ services:
       # Service
       - "traefik.http.services.lightless-${STACK_NAME}-web-api.loadbalancer.server.port=8080"
 
-####### WEB ########
-
   web-client:
     image: ${STACK_NAME}-lightless-web-client:latest
     build:
-      context: "/docker"
+      context: "~"
       dockerfile: Lightless-DevInstance/build/Dockerfile-Web-Client
       no_cache: true
     pull_policy: build

@@ -54,3 +54,5 @@ The service URI of your instance is: `wss://<your-name>-beta.lightless-sync.org`
 
 The service URI of the shared instance is: `wss://beta.lightless-sync.org`
 
+### Your lightless web portal
+`https://web-<your name>-beta.lightless-sync.org`

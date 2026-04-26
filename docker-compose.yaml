@@ -246,6 +246,7 @@ services:
     volumes:
       - ./config/web-api.json:/opt/LightlessSyncWebApi/appsettings.json:ro
       - postgres_socket:/var/run/postgresql/:rw
+      - profile_images:/lightless-storage/profile-images:rw
     depends_on:
       postgres:
         condition: service_healthy

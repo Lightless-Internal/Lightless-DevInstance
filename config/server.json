@@ -42,7 +42,6 @@
         "XIVAPIKey": "",
         "ProfileImagesDirectory": "/lightless-storage/profile-images",
         "ProfileImageMigrationEnabled": true
-
     },
     "AllowedHosts": "*",
     "Kestrel": {
